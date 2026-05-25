@@ -1,0 +1,34 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Cheki {
+  id         Int       @id @default(autoincrement())
+  imagePath  String
+  memberName String
+  shotAt     DateTime
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+  tags       ChekiTag[]
+}
+
+model Tag {
+  id      Int        @id @default(autoincrement())
+  name    String     @unique
+  createdAt DateTime @default(now())
+  chekis  ChekiTag[]
+}
+
+model ChekiTag {
+  chekiId Int
+  tagId   Int
+  cheki   Cheki @relation(fields: [chekiId], references: [id], onDelete: Cascade)
+  tag     Tag   @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  @@id([chekiId, tagId])
+}
